@@ -21,7 +21,15 @@ export async function connectWallet() {
     provider,
     ...(endpoint ? { endpoint } : {}),
   })
-  await nextClient.connect('studionet')
+  // genlayer-js' connect() also installs the GenLayer snap via wallet_getSnaps /
+  // wallet_requestSnaps, which not every EVM wallet supports (e.g., Rabby).
+  // The chain switch and client setup already happened; keep the connection usable
+  // even when the wallet rejects the snap requests.
+  try {
+    await nextClient.connect('studionet')
+  } catch {
+    /* Snap installation is optional for wallets that do not support the snaps API. */
+  }
   walletClient = nextClient
   connectedAddress = getAddress(accounts[0])
   return { address: connectedAddress, client: walletClient }
@@ -50,7 +58,15 @@ export async function setWalletAddress(address) {
     provider: window.ethereum,
     ...(endpoint ? { endpoint } : {}),
   })
-  await nextClient.connect('studionet')
+  // genlayer-js' connect() also installs the GenLayer snap via wallet_getSnaps /
+  // wallet_requestSnaps, which not every EVM wallet supports (e.g., Rabby).
+  // The chain switch and client setup already happened; keep the connection usable
+  // even when the wallet rejects the snap requests.
+  try {
+    await nextClient.connect('studionet')
+  } catch {
+    /* Snap installation is optional for wallets that do not support the snaps API. */
+  }
   connectedAddress = getAddress(address)
   walletClient = nextClient
   return connectedAddress
