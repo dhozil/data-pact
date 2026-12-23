@@ -15,6 +15,7 @@ DataPact lets dataset owners publish versioned use terms and lets prospective us
 - [Workflow](#workflow)
 - [Contract interface](#contract-interface)
 - [Running the checks](#running-the-checks)
+- [Deployment](#deployment)
 - [Run the app](#run-the-app)
 - [Project structure](#project-structure)
 - [MVP limitations](#mvp-limitations)
@@ -97,12 +98,34 @@ genvm-lint check contracts/data_pact.py
 
 to validate the contract. The dependency in the contract header is pinned to the GenLayer version recognized by the current linter.
 
+## Deployment
+
+The current DataPact deployment is on GenLayer Studionet (chain ID `61999`):
+
+- Contract address: `0x29d9A24c64cc7054e9e926CcbB41B2Fe048A41ff`
+- The deployment and tested writes were signed by the project operator's authorized `meme-deploy` account.
+- Older deployments are not compatible with the current ABI.
+
+Deployment checks (see `artifacts/onchain-results.json`):
+
+- deployed code is readable
+- collection views expose current deployment state
+- existing deployment state is reused
+- readback dataset matches committed E2E record
+- readback granted request
+- readback cancelled request
+- readback rejected request
+- readback revised awaiting-owner request
+- readback preserves assessment history
+- readback grant snapshot
+- readback exact dataset intent
+- readback exact request intent
+
 ## Run the app
 
 1. Set up GenLayer Studio using the [official tooling guide](https://docs.genlayer.com/developers/intelligent-contracts/tooling-setup).
-2. The current deployment is `0x29d9A24c64cc7054e9e926CcbB41B2Fe048A41ff` on Studionet (chain ID `61999`). The deployment and tested writes were signed by the project operator's authorized `meme-deploy` account. Older deployments are not compatible with the current ABI.
-3. Set `VITE_CONTRACT_ADDRESS` to the current deployment in `app/.env`. `VITE_STUDIO_URL` defaults to `https://studio.genlayer.com/api`.
-4. Run `npm install` and `npm run dev` in `app`.
+2. The app targets the deployment address above by default. To target a different deployment, set `VITE_CONTRACT_ADDRESS` in `app/.env`; `VITE_STUDIO_URL` defaults to `https://studio.genlayer.com/api`.
+3. Run `npm install` and `npm run dev` in `app`.
 
 The landing page uses Three.js for the interactive data/license/purpose map and Remotion Player for its permission sequence. Wallet access uses an EIP-1193 browser wallet and `genlayer-js` on Studionet. Writes wait for a finalized successful receipt and then confirm the expected contract state. `node test/onchain_e2e.mjs` exercises the deployed workflow and adversarial cases. On-chain E2E writes were signed by one authorized account, so they do not establish multi-wallet authorization; caller isolation is covered in the source-level harness.
 

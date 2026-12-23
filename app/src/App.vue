@@ -5,7 +5,8 @@ import { defineAsyncComponent } from 'vue'
 const DataOrbit = defineAsyncComponent(() => import('./components/DataOrbit.vue'))
 const RemotionSignal = defineAsyncComponent(() => import('./components/RemotionSignal.vue'))
 
-const address = import.meta.env.VITE_CONTRACT_ADDRESS
+const DEPLOYED_CONTRACT_ADDRESS = '0x29d9A24c64cc7054e9e926CcbB41B2Fe048A41ff'
+const address = import.meta.env.VITE_CONTRACT_ADDRESS || DEPLOYED_CONTRACT_ADDRESS
 const connected = computed(() => Boolean(address))
 const account = ref(null)
 const sceneSelection = ref(null)
