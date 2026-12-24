@@ -88,7 +88,7 @@ pytest -q test/test_contract_logic.py
 
 This is the source-level adversarial harness. It tests authorization, stale revisions, replayed intents, validator disagreements, clause completeness, grants, and assessment history. The harness is not a GenVM execution or distributed-consensus test.
 
-The Direct Mode suite in `test/test_data_pact.py` can be run with `gltest test/` where the pinned GenVM runner bundle is available. It uses the GenLayer Direct Mode toolchain; runner availability depends on the upstream release artifact.
+The Direct Mode suite in `test/test_data_pact.py` can be run with `gltest test/` where the pinned GenVM runner bundle is available. The pinned version is `v0.3.0-rc7`; the bundle is published at `https://github.com/genlayerlabs/genvm/releases/download/v0.3.0-rc7/genvm-runners-all.tar.xz` (note: it lives in the retired `genvm` repo, not `genvm-manager`). Place it in gltest's bundle cache as `~/.cache/gltest-direct/bundles-v2/genvm-universal-v0.3.0-rc7.tar.xz` (or let gltest fetch it there). It uses the GenLayer Direct Mode toolchain; runner availability depends on the upstream release artifact.
 
 Run:
 
