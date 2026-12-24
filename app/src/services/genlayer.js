@@ -3,47 +3,11 @@ import { studionet } from 'genlayer-js/chains'
 import { getAddress } from 'viem'
 
 const endpoint = import.meta.env.VITE_STUDIO_URL || undefined
-
-async function fetchChainTransactionFees() {
-  const rpcUrl = endpoint || studionet.rpcUrls.default.http[0]
-  const rpcCall = async (method) => {
-    const response = await fetch(rpcUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: [] }),
-    })
-    if (!response.ok) throw new Error('RPC request failed: ' + response.status)
-    const json = await response.json()
-    if (json.error) throw new Error(json.error.message)
-    return json.result
-  }
-  const [gasPrice, maxPriorityFeePerGas] = await Promise.all([
-    rpcCall('eth_gasPrice'),
-    rpcCall('eth_maxPriorityFeePerGas'),
-  ])
-  const toHex = (value) => '0x' + BigInt(value).toString(16)
-  return {
-    gasPrice: toHex(gasPrice),
-    maxPriorityFeePerGas: toHex(maxPriorityFeePerGas),
-    maxFeePerGas: toHex(BigInt(gasPrice) + BigInt(maxPriorityFeePerGas) * 2n),
-  }
-}
-
-async function getChain() {
-  try {
-    const { transaction } = await fetchChainTransactionFees()
-    return { ...studionet, transaction }
-  } catch {
-    return studionet
-  }
-}
-
 let walletClient = null
 let connectedAddress = null
 
-export async function getReadClient() {
-  const chain = await getChain()
-  return createClient({ chain, ...(endpoint ? { endpoint } : {}) })
+export function getReadClient() {
+  return createClient({ chain: studionet, ...(endpoint ? { endpoint } : {}) })
 }
 
 export async function connectWallet() {
@@ -52,7 +16,7 @@ export async function connectWallet() {
   const accounts = await provider.request({ method: 'eth_requestAccounts' })
   if (!accounts?.length) throw new Error('The wallet did not return an account.')
   const nextClient = createClient({
-    chain: await getChain(),
+    chain: studionet,
     account: getAddress(accounts[0]),
     provider,
     ...(endpoint ? { endpoint } : {}),
@@ -89,7 +53,7 @@ export async function setWalletAddress(address) {
   }
 
   const nextClient = createClient({
-    chain: await getChain(),
+    chain: studionet,
     account: getAddress(address),
     provider: window.ethereum,
     ...(endpoint ? { endpoint } : {}),

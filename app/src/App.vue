@@ -37,7 +37,7 @@ const parseJson = (value, fallback = {}) => { try { return JSON.parse(value || J
 
 async function read(functionName, args = []) {
   const { getReadClient } = await import('./services/genlayer')
-  return (await getReadClient()).readContract({ address, functionName, args })
+  return getReadClient().readContract({ address, functionName, args })
 }
 async function load() {
   if (!connected.value) return
@@ -62,9 +62,14 @@ async function transact(functionName, args, success, verify) {
     const { getWalletClient, getReadClient, isSuccessful } = await import('./services/genlayer')
     const client = getWalletClient()
     if (!client) throw new Error('Reconnect your wallet before sending this transaction.')
-    const hash = await client.writeContract({ address, functionName, args })
-    const readClient = await getReadClient()
-    const receipt = await readClient.waitForTransactionReceipt({ hash, waitUntil: 'finalized', fullTransaction: true, interval: 3000, retries: 80 })
+    const estimate = await client.estimateTransactionFeesForWrite({ address, functionName, args })
+    const hash = await client.writeContract({
+      address,
+      functionName,
+      args,
+      fees: { distribution: estimate.distribution, feeValue: estimate.feeValue },
+    })
+    const receipt = await getReadClient().waitForTransactionReceipt({ hash, waitUntil: 'finalized', fullTransaction: true, interval: 3000, retries: 80 })
     if (!isSuccessful(receipt)) throw new Error('Finalized transaction did not execute successfully. ' + hash)
     const record = await verify()
     if (!record) throw new Error('Transaction finalized, but the expected state change could not be verified. ' + hash)
